@@ -1,0 +1,276 @@
+﻿@model List<ApcefFutebolLivre.Models.EstatisticaAtleta>
+
+@{
+    ViewData["Title"] = "Estatísticas";
+    var artilheiro = ViewBag.Artilheiro as ApcefFutebolLivre.Models.EstatisticaAtleta;
+    var liderAssist = ViewBag.LiderAssistencias as ApcefFutebolLivre.Models.EstatisticaAtleta;
+    string ordenarPor = ViewBag.OrdenarPor ?? "gols";
+}
+
+<!-- Cabeçalho -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold text-primary mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-trophy-fill text-warning"></i> Estatísticas da Temporada
+        </h2>
+        <p class="text-muted mb-0">
+            Artilharia e Assistentes do time • APCEF/AL Futebol Livre
+        </p>
+    </div>
+
+    <!-- Filtros de Ordenação -->
+    <div class="btn-group shadow-sm" role="group">
+        <a asp-action="Index" asp-route-ordenarPor="gols" class="btn @(ordenarPor == "gols" ? "btn-primary fw-bold" : "btn-outline-primary")">
+            <i class="bi bi-dribbble me-1"></i> Artilharia
+        </a>
+        <a asp-action="Index" asp-route-ordenarPor="assistencias" class="btn @(ordenarPor == "assistencias" ? "btn-primary fw-bold" : "btn-outline-primary")">
+            <i class="bi bi-stars me-1"></i> Assistentes
+        </a>
+        <a asp-action="Index" asp-route-ordenarPor="participacoes" class="btn @(ordenarPor == "participacoes" ? "btn-primary fw-bold" : "btn-outline-primary")">
+            <i class="bi bi-graph-up-arrow me-1"></i> G+A
+        </a>
+        <a asp-action="Index" asp-route-ordenarPor="jogos" class="btn @(ordenarPor == "jogos" ? "btn-primary fw-bold" : "btn-outline-primary")">
+            <i class="bi bi-calendar-event me-1"></i> Jogos
+        </a>
+    </div>
+</div>
+
+<!-- Alerta de Feedback -->
+@if (TempData["Sucesso"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm border-0 border-start border-4 border-success" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["Sucesso"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+}
+
+<!-- Cards de Destaques (Artilheiro, Líder de Assistências e Totais) -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px; border-left: 6px solid #D32F2F !important;">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="badge bg-danger-subtle text-danger fw-bold mb-1">ARTILHEIRO</span>
+                    <h5 class="fw-bold text-dark mb-0">@(artilheiro?.Nome ?? "Nenhum gol ainda")</h5>
+                    <small class="text-muted">@(artilheiro != null ? $"{artilheiro.Posicao} • Camisa {artilheiro.NumeroCamisa}" : "Aguardando partidas")</small>
+                </div>
+                <div class="text-end">
+                    <span class="display-6 fw-black text-danger">@(artilheiro?.Gols ?? 0)</span>
+                    <small class="d-block text-muted fw-bold" style="font-size: 11px;">GOLS</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px; border-left: 6px solid #0A4293 !important;">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="badge bg-primary-subtle text-primary fw-bold mb-1">LÍDER DE ASSISTÊNCIAS</span>
+                    <h5 class="fw-bold text-dark mb-0">@(liderAssist?.Nome ?? "Nenhuma assist. ainda")</h5>
+                    <small class="text-muted">@(liderAssist != null ? $"{liderAssist.Posicao} • Camisa {liderAssist.NumeroCamisa}" : "Aguardando partidas")</small>
+                </div>
+                <div class="text-end">
+                    <span class="display-6 fw-black text-primary">@(liderAssist?.Assistencias ?? 0)</span>
+                    <small class="d-block text-muted fw-bold" style="font-size: 11px;">ASSIST.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 text-white" style="border-radius: 16px; background: linear-gradient(135deg, #0A4293 0%, #06285C 100%);">
+            <div class="card-body d-flex align-items-center justify-content-around text-center">
+                <div>
+                    <span class="h2 fw-bold text-warning mb-0 d-block">@ViewBag.TotalGolsTime</span>
+                    <small class="text-light opacity-75 fw-semibold">Gols do Elenco</small>
+                </div>
+                <div class="vr bg-white opacity-25"></div>
+                <div>
+                    <span class="h2 fw-bold text-info mb-0 d-block">@ViewBag.TotalAssistenciasTime</span>
+                    <small class="text-light opacity-75 fw-semibold">Assistências</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabela Geral de Estatísticas -->
+<div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 16px;">
+    @if (!Model.Any())
+    {
+        <div class="card-body text-center py-5">
+            <i class="bi bi-bar-chart text-muted" style="font-size: 3rem;"></i>
+            <h5 class="fw-bold mt-3">Nenhum atleta ativo cadastrado</h5>
+            <p class="text-muted">Cadastre os jogadores na aba <strong>Atletas</strong> para começar a contabilizar gols e assistências.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead style="background-color: #0A4293; color: white;">
+                    <tr>
+                        <th class="ps-4" style="width: 60px;">#</th>
+                        <th>Atleta</th>
+                        <th class="text-center">Jogos</th>
+                        <th class="text-center">Gols</th>
+                        <th class="text-center">Assist.</th>
+                        <th class="text-center">G + A</th>
+                        <th class="text-end pe-4">Lançamento Rápido / Editar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        var item = Model[i];
+                        var posRanking = i + 1;
+
+                        <tr>
+                            <td class="ps-4 fw-bold">
+                                @if (posRanking == 1 && item.ParticipacoesDiretas > 0)
+                                {
+                                    <span class="badge rounded-pill text-dark" style="background-color: #FFD700;"><i class="bi bi-trophy-fill"></i> 1º</span>
+                                }
+                                else if (posRanking == 2 && item.ParticipacoesDiretas > 0)
+                                {
+                                    <span class="badge rounded-pill text-dark" style="background-color: #E2E8F0;">2º</span>
+                                }
+                                else if (posRanking == 3 && item.ParticipacoesDiretas > 0)
+                                {
+                                    <span class="badge rounded-pill text-white" style="background-color: #CD7F32;">3º</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">@(posRanking)º</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge rounded-circle d-inline-flex align-items-center justify-content-center fw-bold"
+                                          style="width: 32px; height: 32px; font-size: 12px; background-color: #06285C; border: 2px solid #D32F2F;">
+                                        @item.NumeroCamisa
+                                    </span>
+                                    <div>
+                                        <div class="fw-bold text-dark">@item.Nome</div>
+                                        <small class="text-muted">@item.Posicao</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center fw-semibold">@item.PartidasJogadas</td>
+                            <td class="text-center">
+                                <span class="badge bg-danger fs-6 px-3 rounded-pill">@item.Gols</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-primary fs-6 px-3 rounded-pill">@item.Assistencias</span>
+                            </td>
+                            <td class="text-center fw-bold text-dark">@item.ParticipacoesDiretas</td>
+                            <td class="text-end pe-4">
+                                <div class="d-inline-flex align-items-center gap-1 flex-wrap justify-content-end">
+                                    <!-- +1 Gol -->
+                                    <form asp-action="Incrementar" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="atletaId" value="@item.AtletaId" />
+                                        <input type="hidden" name="campo" value="gol" />
+                                        <input type="hidden" name="ordenarPor" value="@ordenarPor" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger fw-bold" title="Adicionar +1 Gol">+1 Gol</button>
+                                    </form>
+
+                                    <!-- +1 Assistência -->
+                                    <form asp-action="Incrementar" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="atletaId" value="@item.AtletaId" />
+                                        <input type="hidden" name="campo" value="assistencia" />
+                                        <input type="hidden" name="ordenarPor" value="@ordenarPor" />
+                                        <button type="submit" class="btn btn-sm btn-outline-primary fw-bold" title="Adicionar +1 Assistência">+1 Ass</button>
+                                    </form>
+
+                                    <!-- +1 Jogo -->
+                                    <form asp-action="Incrementar" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="atletaId" value="@item.AtletaId" />
+                                        <input type="hidden" name="campo" value="jogo" />
+                                        <input type="hidden" name="ordenarPor" value="@ordenarPor" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary fw-bold" title="Adicionar +1 Partida">+1 Jg</button>
+                                    </form>
+
+                                    <!-- Editar Manualmente -->
+                                    <button type="button"
+                                            class="btn btn-sm btn-light border ms-1"
+                                            title="Editar números manualmente"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalEstatistica"
+                                            onclick="abrirModalEstatistica('@item.AtletaId', '@Html.Raw(item.Nome.Replace("'", "\\'"))', '@item.Posicao', @item.NumeroCamisa, @item.Gols, @item.Assistencias, @item.PartidasJogadas)">
+                                        <i class="bi bi-pencil-square text-dark"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- Modal Edição Manual de Estatísticas -->
+<div class="modal fade" id="modalEstatistica" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+            <form asp-action="SalvarManual" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="estAtletaId" name="AtletaId" />
+                <input type="hidden" id="estNome" name="Nome" />
+                <input type="hidden" id="estPosicao" name="Posicao" />
+                <input type="hidden" id="estCamisa" name="NumeroCamisa" />
+                <input type="hidden" name="ordenarPor" value="@ordenarPor" />
+
+                <div class="modal-header text-white" style="background: linear-gradient(90deg, #06285C 0%, #0A4293 100%); border-bottom: 3px solid #D32F2F;">
+                    <h5 class="modal-title fw-bold" id="modalEstTitulo">
+                        <i class="bi bi-bar-chart-fill me-2"></i> Editar Estatísticas
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    <div class="row g-3 text-center">
+                        <div class="col-4">
+                            <label for="estJogos" class="form-label fw-bold">Partidas</label>
+                            <input type="number" class="form-control form-control-lg text-center fw-bold" id="estJogos" name="PartidasJogadas" min="0" required />
+                        </div>
+                        <div class="col-4">
+                            <label for="estGols" class="form-label fw-bold text-danger">Gols</label>
+                            <input type="number" class="form-control form-control-lg text-center fw-bold text-danger" id="estGols" name="Gols" min="0" required />
+                        </div>
+                        <div class="col-4">
+                            <label for="estAssist" class="form-label fw-bold text-primary">Assistências</label>
+                            <input type="number" class="form-control form-control-lg text-center fw-bold text-primary" id="estAssist" name="Assistencias" min="0" required />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger fw-bold px-4">
+                        <i class="bi bi-check-lg me-1"></i> Salvar Números
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function abrirModalEstatistica(atletaId, nome, posicao, camisa, gols, assistencias, jogos) {
+            document.getElementById('modalEstTitulo').innerHTML = '<i class="bi bi-bar-chart-fill me-2"></i> ' + nome;
+            document.getElementById('estAtletaId').value = atletaId;
+            document.getElementById('estNome').value = nome;
+            document.getElementById('estPosicao').value = posicao;
+            document.getElementById('estCamisa').value = camisa;
+            document.getElementById('estGols').value = gols;
+            document.getElementById('estAssist').value = assistencias;
+            document.getElementById('estJogos').value = jogos;
+        }
+    </script>
+}

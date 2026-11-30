@@ -1,0 +1,103 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* ==========================================
+   ESTILOS APCEF/AL - FUTEBOL LIVRE (TRICOLOR)
+   ========================================== */
+
+:root {
+    --apcef-blue: #0A4293;
+    --apcef-blue-dark: #06285C;
+    --apcef-red: #D32F2F;
+    --apcef-red-dark: #9A0007;
+    --apcef-gold: #D4AF37;
+    --apcef-bg: #F4F6F9;
+}
+
+body {
+    background-color: var(--apcef-bg);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Barra de Navegação Superior */
+.navbar-apcef {
+    background: linear-gradient(90deg, var(--apcef-blue-dark) 0%, var(--apcef-blue) 100%) !important;
+    border-bottom: 4px solid var(--apcef-red);
+}
+
+    .navbar-apcef .nav-link {
+        color: rgba(255, 255, 255, 0.9) !important;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 8px 14px !important;
+        transition: all 0.2s ease-in-out;
+    }
+
+        .navbar-apcef .nav-link:hover,
+        .navbar-apcef .nav-link.active {
+            background-color: var(--apcef-red) !important;
+            color: #ffffff !important;
+        }
+
+/* Botões Customizados */
+.btn-primary {
+    background-color: var(--apcef-blue) !important;
+    border-color: var(--apcef-blue) !important;
+}
+
+    .btn-primary:hover {
+        background-color: var(--apcef-blue-dark) !important;
+        border-color: var(--apcef-blue-dark) !important;
+    }
+
+.btn-danger {
+    background-color: var(--apcef-red) !important;
+    border-color: var(--apcef-red) !important;
+}
+
+/* Selo Bicampeão */
+.badge-campeao {
+    background: linear-gradient(45deg, #BF953F, #FCF6BA, #B38728, #FBF5B7);
+    color: #000;
+    font-weight: 800;
+    border: 1px solid var(--apcef-gold);
+}
+
+/* Efeito Hover nos Cards */
+.hover-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .hover-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(10, 66, 147, 0.12) !important;
+    }

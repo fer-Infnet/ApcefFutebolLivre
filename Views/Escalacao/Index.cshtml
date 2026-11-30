@@ -1,0 +1,482 @@
+﻿@model List<ApcefFutebolLivre.Models.Atleta>
+
+@{
+    ViewData["Title"] = "Escalação Tática";
+    string esquema = ViewBag.Esquema ?? "2-4-2";
+    var idsConfirmados = ViewBag.IdsConfirmados as HashSet<string> ?? new HashSet<string>();
+
+    // Define as 9 posições do campo (1 Goleiro + 8 na linha) conforme o esquema selecionado
+    var posicoesCampo = esquema switch
+    {
+        "1-5-2" => new List<(string Sigla, string Nome, int Top, int Left, string FiltroPos)>
+        {
+            ("GOL", "Goleiro", 88, 50, "Goleiro"),
+            ("ZAG", "Zagueiro Central", 74, 50, "Zagueiro"),
+            ("ALA", "Ala Esq.", 50, 14, "Lateral"),
+            ("VOL", "Volante 1", 56, 36, "Volante"),
+            ("MEI", "Meia Central", 42, 50, "Meia"),
+            ("VOL", "Volante 2", 56, 64, "Volante"),
+            ("ALA", "Ala Dir.", 50, 86, "Lateral"),
+            ("ATA", "Atacante 1", 20, 35, "Atacante"),
+            ("ATA", "Atacante 2", 20, 65, "Atacante")
+        },
+        "3-3-2" => new List<(string Sigla, string Nome, int Top, int Left, string FiltroPos)>
+        {
+            ("GOL", "Goleiro", 88, 50, "Goleiro"),
+            ("ZAG", "Zagueiro Esq.", 73, 24, "Zagueiro"),
+            ("ZAG", "Zagueiro Central", 75, 50, "Zagueiro"),
+            ("ZAG", "Zagueiro Dir.", 73, 76, "Zagueiro"),
+            ("MEI", "Meia Esq.", 47, 22, "Meia"),
+            ("VOL", "Volante", 52, 50, "Volante"),
+            ("MEI", "Meia Dir.", 47, 78, "Meia"),
+            ("ATA", "Atacante 1", 20, 35, "Atacante"),
+            ("ATA", "Atacante 2", 20, 65, "Atacante")
+        },
+        "3-4-1" => new List<(string Sigla, string Nome, int Top, int Left, string FiltroPos)>
+        {
+            ("GOL", "Goleiro", 88, 50, "Goleiro"),
+            ("ZAG", "Zagueiro Esq.", 73, 24, "Zagueiro"),
+            ("ZAG", "Zagueiro Central", 75, 50, "Zagueiro"),
+            ("ZAG", "Zagueiro Dir.", 73, 76, "Zagueiro"),
+            ("ME", "Meia Esq.", 46, 16, "Meia"),
+            ("VOL", "Volante 1", 53, 39, "Volante"),
+            ("VOL", "Volante 2", 53, 61, "Volante"),
+            ("MD", "Meia Dir.", 46, 84, "Meia"),
+            ("CA", "Centroavante", 18, 50, "Atacante")
+        },
+        "1-6-1" => new List<(string Sigla, string Nome, int Top, int Left, string FiltroPos)>
+        {
+            ("GOL", "Goleiro", 88, 50, "Goleiro"),
+            ("ZAG", "Zagueiro Fixo", 74, 50, "Zagueiro"),
+            ("ALA", "Ala Esq.", 46, 12, "Lateral"),
+            ("VOL", "Volante 1", 57, 35, "Volante"),
+            ("MEI", "Meia Esq.", 38, 36, "Meia"),
+            ("MEI", "Meia Dir.", 38, 64, "Meia"),
+            ("VOL", "Volante 2", 57, 65, "Volante"),
+            ("ALA", "Ala Dir.", 46, 88, "Lateral"),
+            ("CA", "Centroavante", 17, 50, "Atacante")
+        },
+        "4-3-1" => new List<(string Sigla, string Nome, int Top, int Left, string FiltroPos)>
+        {
+            ("GOL", "Goleiro", 88, 50, "Goleiro"),
+            ("LE", "Lateral Esq.", 70, 15, "Lateral"),
+            ("ZAG", "Zagueiro Esq.", 73, 38, "Zagueiro"),
+            ("ZAG", "Zagueiro Dir.", 73, 62, "Zagueiro"),
+            ("LD", "Lateral Dir.", 70, 85, "Lateral"),
+            ("MEI", "Meia Esq.", 45, 25, "Meia"),
+            ("VOL", "Volante", 52, 50, "Volante"),
+            ("MEI", "Meia Dir.", 45, 75, "Meia"),
+            ("CA", "Centroavante", 18, 50, "Atacante")
+        },
+        "1-4-3" => new List<(string Sigla, string Nome, int Top, int Left, string FiltroPos)>
+        {
+            ("GOL", "Goleiro", 88, 50, "Goleiro"),
+            ("ZAG", "Zagueiro Central", 74, 50, "Zagueiro"),
+            ("ME", "Meia Esq.", 48, 16, "Meia"),
+            ("VOL", "Volante 1", 54, 39, "Volante"),
+            ("VOL", "Volante 2", 54, 61, "Volante"),
+            ("MD", "Meia Dir.", 48, 84, "Meia"),
+            ("PE", "Ponta Esq.", 22, 20, "Atacante"),
+            ("CA", "Centroavante", 17, 50, "Atacante"),
+            ("PD", "Ponta Dir.", 22, 80, "Atacante")
+        },
+        "2-3-3" => new List<(string Sigla, string Nome, int Top, int Left, string FiltroPos)>
+        {
+            ("GOL", "Goleiro", 88, 50, "Goleiro"),
+            ("ZAG", "Zagueiro Esq.", 73, 34, "Zagueiro"),
+            ("ZAG", "Zagueiro Dir.", 73, 66, "Zagueiro"),
+            ("MEI", "Meia Esq.", 46, 22, "Meia"),
+            ("VOL", "Volante", 52, 50, "Volante"),
+            ("MEI", "Meia Dir.", 46, 78, "Meia"),
+            ("PE", "Ponta Esq.", 22, 20, "Atacante"),
+            ("CA", "Centroavante", 17, 50, "Atacante"),
+            ("PD", "Ponta Dir.", 22, 80, "Atacante")
+        },
+        "3-2-3" => new List<(string Sigla, string Nome, int Top, int Left, string FiltroPos)>
+        {
+            ("GOL", "Goleiro", 88, 50, "Goleiro"),
+            ("ZAG", "Zagueiro Esq.", 73, 24, "Zagueiro"),
+            ("ZAG", "Zagueiro Central", 75, 50, "Zagueiro"),
+            ("ZAG", "Zagueiro Dir.", 73, 76, "Zagueiro"),
+            ("VOL", "Volante 1", 49, 36, "Volante"),
+            ("VOL", "Volante 2", 49, 64, "Volante"),
+            ("PE", "Ponta Esq.", 22, 20, "Atacante"),
+            ("CA", "Centroavante", 17, 50, "Atacante"),
+            ("PD", "Ponta Dir.", 22, 80, "Atacante")
+        },
+        _ => new List<(string Sigla, string Nome, int Top, int Left, string FiltroPos)> // 2-4-2 padrão (Fut9)
+        {
+            ("GOL", "Goleiro", 88, 50, "Goleiro"),
+            ("ZAG", "Zagueiro Esq.", 73, 34, "Zagueiro"),
+            ("ZAG", "Zagueiro Dir.", 73, 66, "Zagueiro"),
+            ("ALA", "Ala Esq.", 46, 16, "Lateral"),
+            ("VOL", "Volante 1", 52, 39, "Volante"),
+            ("VOL", "Volante 2", 52, 61, "Volante"),
+            ("ALA", "Ala Dir.", 46, 84, "Lateral"),
+            ("ATA", "Atacante 1", 20, 35, "Atacante"),
+            ("ATA", "Atacante 2", 20, 65, "Atacante")
+        }
+    };
+}
+
+<style>
+    .campo-futebol {
+        position: relative;
+        width: 100%;
+        height: 640px;
+        background: repeating-linear-gradient( 0deg, #1e7e34, #1e7e34 40px, #218838 40px, #218838 80px );
+        border: 4px solid #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+    }
+
+    .campo-linha-meio {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background-color: rgba(255, 255, 255, 0.75);
+    }
+
+    .campo-circulo-central {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 120px;
+        height: 120px;
+        border: 3px solid rgba(255, 255, 255, 0.75);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .campo-area-superior {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 240px;
+        height: 95px;
+        border: 3px solid rgba(255, 255, 255, 0.75);
+        border-top: none;
+        transform: translateX(-50%);
+    }
+
+    .campo-area-inferior {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 240px;
+        height: 95px;
+        border: 3px solid rgba(255, 255, 255, 0.75);
+        border-bottom: none;
+        transform: translateX(-50%);
+    }
+
+    .slot-jogador {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        width: 125px;
+        text-align: center;
+        z-index: 10;
+    }
+
+    .camisa-tatica {
+        width: 44px;
+        height: 44px;
+        margin: 0 auto 4px auto;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0A4293 0%, #06285C 100%);
+        color: #ffffff;
+        border: 3px solid #D32F2F;
+        font-weight: 800;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .camisa-goleiro {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: #000000;
+        border-color: #ffffff;
+    }
+
+    .select-tatico {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 8px;
+        border: 1px solid #06285C;
+        background-color: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+</style>
+
+<!-- Cabeçalho -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold text-primary mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-diagram-3-fill text-danger"></i> Escalação Tática (Fut9)
+        </h2>
+        <p class="text-muted mb-0">
+            1 no Gol + 8 na Linha • Esquema <strong>@esquema</strong> • Data: <strong>@ViewBag.DataFormatada</strong>
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-primary fw-bold" onclick="autoEscalar()">
+            <i class="bi bi-magic me-1"></i> Auto-Escalar
+        </button>
+        <button type="button" class="btn btn-success fw-bold shadow-sm" onclick="copiarEscalacaoWhatsApp()">
+            <i class="bi bi-whatsapp me-1"></i> Copiar Escalação
+        </button>
+    </div>
+</div>
+
+<!-- Barra de Configuração da Partida e Esquema -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 14px;">
+    <div class="card-body p-3">
+        <form method="get" asp-action="Index" class="row g-3 align-items-center">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted mb-1">Data do Amistoso / Jogo</label>
+                <input type="date" name="data" value="@ViewBag.DataSelecionada" class="form-control" onchange="this.form.submit()" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted mb-1">Formação Tática (8 na linha)</label>
+                <select name="esquema" class="form-select fw-bold text-primary" onchange="this.form.submit()">
+                    <option value="2-4-2" selected="@(esquema == "2-4-2")">2-4-2 (Equilibrado / Padrão Fut9)</option>
+                    <option value="1-5-2" selected="@(esquema == "1-5-2")">1-5-2 (Domínio de Meio-Campo)</option>
+                    <option value="3-3-2" selected="@(esquema == "3-3-2")">3-3-2 (Solidez Defensiva + 2 Atacantes)</option>
+                    <option value="3-4-1" selected="@(esquema == "3-4-1")">3-4-1 (Compacto com Pivô/Centroavante)</option>
+                    <option value="1-6-1" selected="@(esquema == "1-6-1")">1-6-1 (Posse de Bola Intensa)</option>
+                    <option value="4-3-1" selected="@(esquema == "4-3-1")">4-3-1 (Linha de 4 Defensiva)</option>
+                    <option value="1-4-3" selected="@(esquema == "1-4-3")">1-4-3 (Pressão Alta com 3 Atacantes)</option>
+                    <option value="2-3-3" selected="@(esquema == "2-3-3")">2-3-3 (Ofensivo com Pontas)</option>
+                    <option value="3-2-3" selected="@(esquema == "3-2-3")">3-2-3 (Transição Rápida)</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted mb-1">Filtro de Elenco (@ViewBag.TotalConfirmadosNaData confirmados na data)</label>
+                <div class="form-check form-switch mt-1">
+                    <input class="form-check-input" type="checkbox" id="chkConfirmados" name="apenasConfirmados" value="true"
+                           checked="@(ViewBag.ApenasConfirmados == true)" onchange="this.form.submit()" />
+                    <label class="form-check-label fw-semibold small" for="chkConfirmados">
+                        Mostrar apenas confirmados na Lista de Presença
+                    </label>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Coluna do Campo Tático -->
+    <div class="col-lg-8">
+        <div class="campo-futebol">
+            <div class="campo-area-superior"></div>
+            <div class="campo-linha-meio"></div>
+            <div class="campo-circulo-central"></div>
+            <div class="campo-area-inferior"></div>
+
+            @for (int i = 0; i < posicoesCampo.Count; i++)
+            {
+                var pos = posicoesCampo[i];
+                var isGoleiro = pos.Sigla == "GOL";
+
+                <div class="slot-jogador" style="top: @(pos.Top)%; left: @(pos.Left)%;">
+                    <div class="camisa-tatica @(isGoleiro ? "camisa-goleiro" : "")" id="camisa_@i">
+                        @pos.Sigla
+                    </div>
+                    <select class="form-select form-select-sm select-tatico jogador-select"
+                            data-slot="@i"
+                            data-sigla="@pos.Sigla"
+                            data-posicaonome="@pos.Nome"
+                            data-filtro="@pos.FiltroPos"
+                            onchange="atualizarPrancheta()">
+                        <option value="">-- @pos.Sigla --</option>
+                        @foreach (var atleta in Model)
+                        {
+                            var tagConfirmado = idsConfirmados.Contains(atleta.Id) ? "✓ " : "";
+                            <option value="@atleta.Id"
+                                    data-nome="@atleta.Nome"
+                                    data-camisa="@atleta.NumeroCamisa"
+                                    data-posicao="@atleta.Posicao">
+                                @tagConfirmado#@atleta.NumeroCamisa @atleta.Nome (@atleta.Posicao.Substring(0, Math.Min(3, atleta.Posicao.Length)).ToUpper())
+                            </option>
+                        }
+                    </select>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Coluna Resumo / Banco de Reservas -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-3" style="border-radius: 16px; border-top: 5px solid #0A4293 !important;">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-primary mb-0">
+                    <i class="bi bi-clipboard2-check-fill me-2"></i> Time Titular (<span id="qtdTitulares">0</span>/9)
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush small" id="listaTitularesResumo">
+                    <li class="list-group-item text-muted text-center py-3">
+                        Selecione os 9 jogadores no campo ao lado ou clique em <strong>Auto-Escalar</strong>.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm" style="border-radius: 16px; border-top: 5px solid #D32F2F !important;">
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold text-danger mb-0">
+                    <i class="bi bi-people-fill me-2"></i> Banco / Disponíveis (<span id="qtdReservas">@Model.Count</span>)
+                </h6>
+            </div>
+            <div class="card-body" style="max-height: 250px; overflow-y: auto;">
+                <ul class="list-unstyled mb-0 small d-flex flex-column gap-2" id="listaReservasResumo">
+                    @foreach (var a in Model)
+                    {
+                        <li class="d-flex justify-content-between align-items-center p-2 bg-light rounded border">
+                            <span><strong>#@a.NumeroCamisa</strong> @a.Nome</span>
+                            <span class="badge bg-secondary">@a.Posicao</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const todosAtletas = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(a => new
+            {
+                id = a.Id,
+                        nome = a.Nome,
+                        posicao = a.Posicao,
+                        camisa = a.NumeroCamisa
+                })));
+
+        function atualizarPrancheta() {
+            const selects = document.querySelectorAll('.jogador-select');
+            const escolhidosIds = new Set();
+            const titulares = [];
+
+            selects.forEach(sel => {
+                const slot = sel.dataset.slot;
+                const sigla = sel.dataset.sigla;
+                const camisaDiv = document.getElementById('camisa_' + slot);
+                const opt = sel.options[sel.selectedIndex];
+
+                if (sel.value) {
+                    escolhidosIds.add(sel.value);
+                    camisaDiv.textContent = '#' + opt.dataset.camisa;
+                    titulares.push({
+                        sigla: sigla,
+                        nome: opt.dataset.nome,
+                        camisa: opt.dataset.camisa
+                    });
+                } else {
+                    camisaDiv.textContent = sigla;
+                }
+            });
+
+            selects.forEach(sel => {
+                const valorAtual = sel.value;
+                Array.from(sel.options).forEach(opt => {
+                    if (opt.value && opt.value !== valorAtual) {
+                        opt.disabled = escolhidosIds.has(opt.value);
+                    } else {
+                        opt.disabled = false;
+                    }
+                });
+            });
+
+            const ulTitulares = document.getElementById('listaTitularesResumo');
+            document.getElementById('qtdTitulares').textContent = titulares.length;
+
+            if (titulares.length === 0) {
+                ulTitulares.innerHTML = '<li class="list-group-item text-muted text-center py-3">Nenhum titular selecionado ainda.</li>';
+            } else {
+                ulTitulares.innerHTML = titulares.map(t =>
+                    `<li class="list-group-item d-flex justify-content-between align-items-center px-1">
+                                <span><strong class="text-primary">${t.sigla}</strong> • ${t.nome}</span>
+                                <span class="badge bg-dark">#${t.camisa}</span>
+                            </li>`
+                ).join('');
+            }
+
+            const reservas = todosAtletas.filter(a => !escolhidosIds.has(a.id));
+            document.getElementById('qtdReservas').textContent = reservas.length;
+            const ulReservas = document.getElementById('listaReservasResumo');
+
+            if (reservas.length === 0) {
+                ulReservas.innerHTML = '<li class="text-muted text-center small">Todos os atletas disponíveis estão escalados!</li>';
+            } else {
+                ulReservas.innerHTML = reservas.map(r =>
+                    `<li class="d-flex justify-content-between align-items-center p-2 bg-light rounded border">
+                                <span><strong>#${r.camisa}</strong> ${r.nome}</span>
+                                <span class="badge bg-secondary">${r.posicao}</span>
+                            </li>`
+                ).join('');
+            }
+        }
+
+        function autoEscalar() {
+            const selects = document.querySelectorAll('.jogador-select');
+            const usados = new Set();
+
+            selects.forEach(s => s.value = '');
+
+            // 1ª passada: tenta preencher cada slot com um atleta da mesma posição
+            selects.forEach(sel => {
+                const filtro = sel.dataset.filtro;
+                const candidato = todosAtletas.find(a => !usados.has(a.id) && a.posicao === filtro);
+                if (candidato) {
+                    sel.value = candidato.id;
+                    usados.add(candidato.id);
+                }
+            });
+
+            // 2ª passada: completa vagas restantes na linha com quem estiver disponível (evitando colocar goleiro na linha)
+            selects.forEach(sel => {
+                if (!sel.value) {
+                    const isGoleiroSlot = sel.dataset.sigla === 'GOL';
+                    const sobra = todosAtletas.find(a => !usados.has(a.id) && (isGoleiroSlot || a.posicao !== 'Goleiro'));
+                    if (sobra) {
+                        sel.value = sobra.id;
+                        usados.add(sobra.id);
+                    }
+                }
+            });
+
+            atualizarPrancheta();
+        }
+
+        function copiarEscalacaoWhatsApp() {
+            const selects = document.querySelectorAll('.jogador-select');
+            let linhas = [];
+
+            selects.forEach(sel => {
+                const sigla = sel.dataset.sigla;
+                if (sel.value) {
+                    const opt = sel.options[sel.selectedIndex];
+                    linhas.push(`• *${sigla}:* #${opt.dataset.camisa} ${opt.dataset.nome}`);
+                } else {
+                    linhas.push(`• *${sigla}:* (A definir)`);
+                }
+            });
+
+            const texto = `⚽ *APCEF/AL - ESCALAÇÃO OFICIAL (FUT9)* 🔵🔴⚪\n📅 *Data:* @ViewBag.DataFormatada\n📋 *Esquema:* @esquema\n\n${linhas.join('\n')}`;
+
+            navigator.clipboard.writeText(texto).then(() => {
+                alert('Escalação copiada! Agora é só colar no grupo do WhatsApp.');
+            });
+        }
+    </script>
+}
