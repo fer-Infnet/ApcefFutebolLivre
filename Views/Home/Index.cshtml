@@ -1,215 +1,94 @@
 ﻿@{
-    ViewData["Title"] = "Início";
+    ViewData["Title"] = "Início - APCEF/AL Futebol Livre";
 }
 
-<!-- Banner Principal / Hero Tricolor -->
-<div class="card border-0 shadow-lg overflow-hidden mb-4" style="background: linear-gradient(135deg, #0A4293 0%, #06285C 100%); color: white; border-left: 8px solid #D32F2F !important; border-radius: 16px;">
-    <div class="card-body p-4 p-md-5">
+<div class="container py-4">
+    <!-- Banner Principal -->
+    <div class="p-4 p-md-5 mb-4 rounded-3 text-white shadow" style="background: linear-gradient(135deg, #003366 0%, #0059b3 100%);">
         <div class="row align-items-center">
-            <div class="col-lg-7">
-                <div class="d-inline-flex align-items-center gap-2 mb-3 px-3 py-1 rounded-pill bg-white text-dark fw-bold shadow-sm">
-                    <span class="badge bg-danger px-2 py-1">CAIXA</span> Assoc. Pessoal da Caixa Econômica Federal - AL
-                </div>
-                <h1 class="display-4 mb-2 text-uppercase" style="font-weight: 900; letter-spacing: -1px;">
-                    APCEF / AL - LIVRE
-                </h1>
-                <p class="lead text-light mb-4 opacity-90 fs-5">
-                    Plataforma oficial de gestão tática, estatísticas e presença dos atletas da Caixa Econômica Federal de Alagoas.
-                </p>
-                <div class="d-flex flex-wrap gap-3">
-                    <a asp-controller="Presenca" asp-action="Index" class="btn btn-danger btn-lg fw-bold shadow-lg px-4 py-2 text-uppercase">
-                        <i class="bi bi-calendar-check-fill me-2"></i> Confirmar Presença
+            <div class="col-lg-8">
+                <h1 class="display-6 fw-bold">⚽ APCEF/AL Futebol Livre</h1>
+                <p class="lead mb-4">Plataforma oficial de gestão de elenco, controle de presença, prancheta tática Fut9 e estatísticas da temporada.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Presenca" asp-action="Index" class="btn btn-warning fw-bold px-4">
+                        Lista de Presença
                     </a>
-                    <a asp-controller="Escalacao" asp-action="Index" class="btn btn-outline-light btn-lg fw-bold px-4 py-2 text-uppercase">
-                        <i class="bi bi-diagram-3-fill me-2"></i> Ver Escalação
+                    <a asp-controller="Escalacao" asp-action="Index" class="btn btn-outline-light fw-bold px-4">
+                        Prancheta Tática
                     </a>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <!-- Escudos Oficiais em Destaque -->
-            <div class="col-lg-5 text-center mt-4 mt-lg-0">
-                <div class="d-inline-flex align-items-center justify-content-center gap-3 p-3 rounded-4 bg-white shadow-lg" style="border: 4px solid #D32F2F;">
-                    <img src="~/Images/EscudoLivre.jpg" alt="Escudo APCEF/AL Livre" class="img-fluid rounded" style="max-height: 170px; object-fit: contain;" />
-                    <img src="~/Images/EscudoApcef.jpg" alt="Escudo Institucional APCEF/AL" class="img-fluid rounded" style="max-height: 140px; object-fit: contain;" />
+    <!-- Indicadores Dinâmicos (Cosmos DB) -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-primary border-4">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small fw-bold">Elenco Ativo</h6>
+                    <h2 class="fw-bold text-primary mb-0">@(ViewBag.TotalAtivos ?? 0) <small class="fs-6 text-muted">atletas</small></h2>
+                    <small class="text-muted">@(ViewBag.TotalGoleiros ?? 0) goleiro(s) disponível(is)</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-success border-4">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small fw-bold">Gols na Temporada</h6>
+                    <h2 class="fw-bold text-success mb-0">@(ViewBag.TotalGolsTemporada ?? 0)</h2>
+                    <small class="text-muted">Bolas na rede registradas</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-warning border-4">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small fw-bold">🏆 Artilheiro</h6>
+                    <h5 class="fw-bold text-dark mt-2 mb-0">@(ViewBag.ArtilheiroNome ?? "Aguardando 1º gol")</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-info border-4">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small fw-bold">🎯 Líder de Assistências</h6>
+                    <h5 class="fw-bold text-dark mt-2 mb-0">@(ViewBag.GarcomNome ?? "Aguardando 1ª ass.")</h5>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<!-- Seção Galeria de Campeões & Conquistas FENAE -->
-<div class="card border-0 shadow-sm mb-5" style="border-radius: 16px; background: white;">
-    <div class="card-body p-4">
-        <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 border-bottom pb-3 gap-2">
-            <div>
-                <h4 class="fw-bold text-primary mb-0 d-flex align-items-center gap-2">
-                    <i class="bi bi-trophy-fill text-warning fs-3"></i> Galeria de Campeões
-                </h4>
-            </div>
-            <span class="badge badge-campeao px-3 py-2 fs-6 shadow-sm">
-                BI-CAMPEÃO REGIONAL
-            </span>
-        </div>
-
-        <!-- Grid com as 3 fotos do título -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-5">
-                <div class="overflow-hidden rounded-3 shadow-sm border h-100" style="max-height: 320px;">
-                    <img src="~/Images/PosterTime.jpg" alt="Elenco Campeão FENAE" class="img-fluid w-100 h-100" style="object-fit: cover;" />
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="overflow-hidden rounded-3 shadow-sm border h-100" style="max-height: 320px;">
-                    <img src="~/Images/PosterTrio.jpg" alt="Atletas APCEF/AL" class="img-fluid w-100 h-100" style="object-fit: cover;" />
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="overflow-hidden rounded-3 shadow-sm border h-100" style="max-height: 320px;">
-                    <img src="~/Images/TrofeudoBi.jpg" alt="Troféu do Bicampeonato" class="img-fluid w-100 h-100" style="object-fit: cover;" />
+    <!-- Acesso Rápido aos Módulos -->
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">👥 Gestão de Atletas</h5>
+                    <p class="card-text text-muted small">Cadastre novos jogadores, defina posições táticas, numeração de camisa e status de atividade no grupo.</p>
+                    <a asp-controller="Atletas" asp-action="Index" class="btn btn-sm btn-primary">Acessar Elenco</a>
                 </div>
             </div>
         </div>
-
-        <!-- Quadro de Conquistas FENAE (Medalheiro) -->
-        <div class="p-4 rounded-4 border" style="background: linear-gradient(180deg, #F8FAFC 0%, #EEF2F6 100%);">
-            <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
-                <h5 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-                    <i class="bi bi-award-fill text-primary fs-4"></i> Conquistas FENAE
-                </h5>
-                <div class="d-flex gap-2">
-                    <span class="badge rounded-pill text-dark px-3 py-2 shadow-sm" style="background-color: #FFD700;">
-                        <i class="bi bi-trophy-fill me-1"></i> 2 Ouros
-                    </span>
-                    <span class="badge rounded-pill text-dark px-3 py-2 shadow-sm" style="background-color: #E2E8F0; border: 1px solid #CBD5E1;">
-                        <i class="bi bi-award-fill me-1"></i> 3 Pratas
-                    </span>
-                    <span class="badge rounded-pill text-white px-3 py-2 shadow-sm" style="background-color: #CD7F32;">
-                        <i class="bi bi-award-fill me-1"></i> 2 Bronzes
-                    </span>
-                </div>
-            </div>
-
-            <div class="row g-3">
-                <!-- Coluna Ouro -->
-                <div class="col-lg-4">
-                    <div class="card border-0 shadow-sm h-100" style="border-top: 4px solid #D4AF37 !important; border-radius: 12px;">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center gap-2 mb-3">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 34px; height: 34px; background-color: #FFF8DC; color: #B8860B;">
-                                    <i class="bi bi-trophy-fill"></i>
-                                </span>
-                                <h6 class="fw-bold mb-0 text-uppercase" style="color: #996515;">Medalha de Ouro</h6>
-                            </div>
-                            <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
-                                <li class="p-2 rounded bg-light border-start border-4 border-warning small fw-semibold text-dark">
-                                    Regional Nordeste 2019 • <span class="text-muted">Paraíba</span>
-                                </li>
-                                <li class="p-2 rounded bg-light border-start border-4 border-warning small fw-semibold text-dark">
-                                    Regional Nordeste 2023 • <span class="text-muted">Bahia</span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Coluna Prata -->
-                <div class="col-lg-4">
-                    <div class="card border-0 shadow-sm h-100" style="border-top: 4px solid #94A3B8 !important; border-radius: 12px;">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center gap-2 mb-3">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 34px; height: 34px; background-color: #F1F5F9; color: #475569;">
-                                    <i class="bi bi-award-fill"></i>
-                                </span>
-                                <h6 class="fw-bold mb-0 text-uppercase text-secondary">Medalha de Prata</h6>
-                            </div>
-                            <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
-                                <li class="p-2 rounded bg-light border-start border-4 border-secondary small fw-semibold text-dark">
-                                    Nacional 2018 • <span class="text-muted">São Paulo</span>
-                                </li>
-                                <li class="p-2 rounded bg-light border-start border-4 border-secondary small fw-semibold text-dark">
-                                    Nacional 2022 • <span class="text-muted">Paraná</span>
-                                </li>
-                                <li class="p-2 rounded bg-light border-start border-4 border-secondary small fw-semibold text-dark">
-                                    Nacional 2026 • <span class="text-muted">Rio de Janeiro</span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Coluna Bronze -->
-                <div class="col-lg-4">
-                    <div class="card border-0 shadow-sm h-100" style="border-top: 4px solid #CD7F32 !important; border-radius: 12px;">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center gap-2 mb-3">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 34px; height: 34px; background-color: #FDF2E9; color: #A0522D;">
-                                    <i class="bi bi-award-fill"></i>
-                                </span>
-                                <h6 class="fw-bold mb-0 text-uppercase" style="color: #8B4513;">Medalha de Bronze</h6>
-                            </div>
-                            <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
-                                <li class="p-2 rounded bg-light border-start border-4 small fw-semibold text-dark" style="border-color: #CD7F32 !important;">
-                                    Nacional 2024 • <span class="text-muted">Paraíba</span>
-                                </li>
-                                <li class="p-2 rounded bg-light border-start border-4 small fw-semibold text-dark" style="border-color: #CD7F32 !important;">
-                                    Regional 2025 • <span class="text-muted">Ceará</span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">📋 Prancheta Tática Fut9</h5>
+                    <p class="card-text text-muted small">Escale o time com 1 goleiro + 8 na linha em 9 formações diferentes, com auto-escalação e envio via WhatsApp.</p>
+                    <a asp-controller="Escalacao" asp-action="Index" class="btn btn-sm btn-primary">Montar Escalação</a>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-
-<!-- Cards de Acesso Rápido -->
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center py-4 h-100 hover-card" style="border-radius: 12px;">
-            <div class="card-body">
-                <div class="bg-primary-subtle text-primary mb-3 mx-auto d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; border-radius: 50%;">
-                    <i class="bi bi-people-fill fs-2"></i>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">📊 Ranking da Temporada</h5>
+                    <p class="card-text text-muted small">Acompanhe gols, assistências, partidas disputadas e participações diretas (G+A) em tempo real.</p>
+                    <a asp-controller="Estatisticas" asp-action="Index" class="btn btn-sm btn-primary">Ver Estatísticas</a>
                 </div>
-                <h5 class="fw-bold">Elenco</h5>
-                <p class="text-muted small">Cadastro e perfil dos atletas</p>
-                <a asp-controller="Atletas" asp-action="Index" class="btn btn-sm btn-outline-primary w-100 fw-bold">Acessar</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center py-4 h-100 hover-card" style="border-radius: 12px;">
-            <div class="card-body">
-                <div class="bg-danger-subtle text-danger mb-3 mx-auto d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; border-radius: 50%;">
-                    <i class="bi bi-calendar-check-fill fs-2"></i>
-                </div>
-                <h5 class="fw-bold">Lista de Presença</h5>
-                <p class="text-muted small">Confirmação para o Amistoso/Treino</p>
-                <a asp-controller="Presenca" asp-action="Index" class="btn btn-sm btn-outline-danger w-100 fw-bold">Acessar</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center py-4 h-100 hover-card" style="border-radius: 12px;">
-            <div class="card-body">
-                <div class="bg-primary-subtle text-primary mb-3 mx-auto d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; border-radius: 50%;">
-                    <i class="bi bi-diagram-3-fill fs-2"></i>
-                </div>
-                <h5 class="fw-bold">Escalação Tática</h5>
-                <p class="text-muted small">Posicionamento no campo</p>
-                <a asp-controller="Escalacao" asp-action="Index" class="btn btn-sm btn-outline-primary w-100 fw-bold">Acessar</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center py-4 h-100 hover-card" style="border-radius: 12px;">
-            <div class="card-body">
-                <div class="bg-warning-subtle text-warning-emphasis mb-3 mx-auto d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; border-radius: 50%;">
-                    <i class="bi bi-trophy-fill fs-2"></i>
-                </div>
-                <h5 class="fw-bold">Estatísticas</h5>
-                <p class="text-muted small">Artilharia e Assistentes do time</p>
-                <a asp-controller="Estatisticas" asp-action="Index" class="btn btn-sm btn-outline-warning text-dark w-100 fw-bold">Acessar</a>
             </div>
         </div>
     </div>
