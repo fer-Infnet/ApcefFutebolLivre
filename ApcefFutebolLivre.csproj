@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include=".github\workflows\YAMLFile.yml" />
+    <None Include=".github\workflows\azure-deploy.yml" />
   </ItemGroup>
 
 </Project>
