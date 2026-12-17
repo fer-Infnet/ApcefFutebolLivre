@@ -55,24 +55,75 @@
                         </li>
                     </ul>
 
-                    <div class="d-flex align-items-center" title="Conquistas FENAE: 2 Ouros, 3 Pratas e 2 Bronzes">
-                        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill shadow-sm" style="background-color: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.2);">
-                            <span class="d-inline-flex align-items-center gap-1" style="color: #FFD700;" title="2 Ouros (Regional Nordeste 2019 e 2023)">
-                                <i class="bi bi-trophy-fill"></i>
-                                <i class="bi bi-trophy-fill"></i>
-                            </span>
-                            <span class="text-white-50">|</span>
-                            <span class="d-inline-flex align-items-center gap-1" style="color: #E2E8F0;" title="3 Pratas (Nacional 2018, 2022 e 2026)">
-                                <i class="bi bi-trophy-fill"></i>
-                                <i class="bi bi-trophy-fill"></i>
-                                <i class="bi bi-trophy-fill"></i>
-                            </span>
-                            <span class="text-white-50">|</span>
-                            <span class="d-inline-flex align-items-center gap-1" style="color: #E08E45;" title="2 Bronzes (Nacional 2024 e Regional 2025)">
-                                <i class="bi bi-trophy-fill"></i>
-                                <i class="bi bi-trophy-fill"></i>
-                            </span>
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <!-- Medalhas FENAE -->
+                        <div class="d-flex align-items-center" title="Conquistas FENAE: 2 Ouros, 3 Pratas e 2 Bronzes">
+                            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill shadow-sm" style="background-color: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.2);">
+                                <span class="d-inline-flex align-items-center gap-1" style="color: #FFD700;" title="2 Ouros (Regional Nordeste 2019 e 2023)">
+                                    <i class="bi bi-trophy-fill"></i>
+                                    <i class="bi bi-trophy-fill"></i>
+                                </span>
+                                <span class="text-white-50">|</span>
+                                <span class="d-inline-flex align-items-center gap-1" style="color: #E2E8F0;" title="3 Pratas (Nacional 2018, 2022 e 2026)">
+                                    <i class="bi bi-trophy-fill"></i>
+                                    <i class="bi bi-trophy-fill"></i>
+                                    <i class="bi bi-trophy-fill"></i>
+                                </span>
+                                <span class="text-white-50">|</span>
+                                <span class="d-inline-flex align-items-center gap-1" style="color: #E08E45;" title="2 Bronzes (Nacional 2024 e Regional 2025)">
+                                    <i class="bi bi-trophy-fill"></i>
+                                    <i class="bi bi-trophy-fill"></i>
+                                </span>
+                            </div>
                         </div>
+
+                        <!-- Menu de Autenticação (Login / Perfil / Sair) -->
+                        <ul class="navbar-nav mb-2 mb-lg-0">
+                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle d-flex align-items-center gap-1 text-white fw-semibold" href="#" id="navbarDropdown" role="button"
+                                       data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-person-circle text-warning"></i> @User.Identity.Name
+                                        <span class="badge bg-warning text-dark ms-1" style="font-size: 10px;">
+                                            @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
+                                        </span>
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="navbarDropdown">
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Conta" asp-action="MeuPerfil">
+                                                <i class="bi bi-person-badge me-1 text-primary"></i> Meu Perfil
+                                            </a>
+                                        </li>
+                                        @if (User.IsInRole("Admin") || User.IsInRole("Coordenador") || User.IsInRole("Comissao"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="Conta" asp-action="GerenciarUsuarios">
+                                                    <i class="bi bi-shield-lock me-1 text-success"></i> Gestão de Acessos
+                                                </a>
+                                            </li>
+                                        }
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li>
+                                            <form asp-controller="Conta" asp-action="Logout" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="dropdown-item text-danger fw-semibold">
+                                                    <i class="bi bi-box-arrow-right me-1"></i> Sair
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="btn btn-sm btn-warning text-dark fw-bold px-3 shadow-sm" asp-controller="Conta" asp-action="Login">
+                                        <i class="bi bi-box-arrow-in-right me-1"></i> Entrar
+                                    </a>
+                                </li>
+                            }
+                        </ul>
                     </div>
                 </div>
             </div>

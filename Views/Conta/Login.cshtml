@@ -1,0 +1,84 @@
+﻿@{
+    ViewData["Title"] = "Entrar no Portal";
+}
+
+<div class="row justify-content-center align-items-center my-5">
+    <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="card-header bg-primary text-white text-center py-4 border-0">
+                <i class="bi bi-shield-lock-fill fs-1 mb-2 d-block text-warning"></i>
+                <h4 class="fw-bold mb-0">APCEF/AL Futebol Livre</h4>
+                <small class="text-white-50">Portal de Gestão e Score</small>
+            </div>
+
+            <div class="card-body p-4 p-md-5 bg-white">
+                @if (ViewBag.Erro != null)
+                {
+                    <div class="alert alert-danger d-flex align-items-center gap-2 py-2" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <div>@ViewBag.Erro</div>
+                    </div>
+                }
+
+                <form asp-controller="Conta" asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                    <div class="mb-3">
+                        <label for="login" class="form-label fw-semibold text-secondary">Usuário ou E-mail</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-person-fill text-primary"></i></span>
+                            <input type="text" id="login" name="login" class="form-control form-control-lg"
+                                   placeholder="Digite seu login" required autofocus />
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="senha" class="form-label fw-semibold text-secondary">Senha</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-key-fill text-primary"></i></span>
+                            <input type="password" id="senha" name="senha" class="form-control form-control-lg"
+                                   placeholder="Digite sua senha" required />
+                            <button class="btn btn-outline-secondary" type="button" id="toggleSenha" title="Mostrar/Ocultar senha">
+                                <i class="bi bi-eye" id="iconeSenha"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="lembrarMe" name="lembrarMe" value="true" checked>
+                        <label class="form-check-label text-muted" for="lembrarMe">
+                            Manter conectado neste dispositivo
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Acessar Portal
+                    </button>
+                </form>
+            </div>
+
+            <div class="card-footer bg-light text-center py-3 border-0">
+                <small class="text-muted">
+                    Primeiro acesso como atleta? Solicite suas credenciais ao <strong>Coordenador</strong>.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('toggleSenha').addEventListener('click', function () {
+            const input = document.getElementById('senha');
+            const icone = document.getElementById('iconeSenha');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icone.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icone.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        });
+    </script>
+}

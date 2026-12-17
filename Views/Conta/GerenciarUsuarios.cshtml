@@ -1,0 +1,144 @@
+﻿@model List<ApcefFutebolLivre.Models.Usuario>
+
+@{
+    ViewData["Title"] = "Gestão de Acessos";
+    var atletas = ViewBag.Atletas as List<ApcefFutebolLivre.Models.Atleta> ?? new List<ApcefFutebolLivre.Models.Atleta>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0"><i class="bi bi-shield-lock-fill text-primary me-2"></i>Gestão de Acessos</h3>
+        <small class="text-muted">Cadastre logins e defina permissões para Atletas, Coordenadores e Comissão Técnica</small>
+    </div>
+</div>
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-1"></i> @TempData["Sucesso"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Erro"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> @TempData["Erro"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <!-- Formulário de Novo Acesso -->
+    <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-primary text-white fw-bold py-3">
+                <i class="bi bi-person-plus-fill me-1 text-warning"></i> Novo Usuário
+            </div>
+            <div class="card-body p-4">
+                <form asp-controller="Conta" asp-action="CriarUsuario" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nome Completo / Apelido</label>
+                        <input type="text" name="nome" class="form-control" placeholder="Ex: João Silva" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Login de Acesso</label>
+                        <input type="text" name="login" class="form-control" placeholder="Ex: joao.silva" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Senha Inicial</label>
+                        <input type="text" name="senha" class="form-control" value="Apcef@123" required />
+                        <small class="text-muted">O usuário poderá alterar depois em "Meu Perfil".</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Perfil de Permissão</label>
+                        <select name="perfil" class="form-select" required>
+                            <option value="Atleta" selected>Atleta (Leitura + Próprio Perfil/Presença)</option>
+                            <option value="Coordenador">Atleta Coordenador (Gestão Completa)</option>
+                            <option value="Comissao">Comissão Técnica (Gestão Completa)</option>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <option value="Admin">Admin (Controle Total)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Vincular ao Atleta do Elenco</label>
+                        <select name="atletaId" class="form-select">
+                            <option value="">-- Nenhum (apenas acesso administrativo) --</option>
+                            @foreach (var a in atletas)
+                            {
+                                <option value="@a.Id">@a.Nome (@a.Posicao)</option>
+                            }
+                        </select>
+                        <small class="text-muted">Permite que o atleta edite a própria foto/posição e marque presença.</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">
+                        <i class="bi bi-check-lg me-1"></i> Criar Acesso
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Usuários Cadastrados -->
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-white fw-bold py-3 border-bottom">
+                <i class="bi bi-people-fill text-primary me-1"></i> Usuários Ativos (@Model.Count)
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nome</th>
+                            <th>Login</th>
+                            <th>Perfil</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in Model)
+                        {
+                            var badgeCor = u.Perfil switch
+                            {
+                                "Admin" => "bg-danger",
+                                "Coordenador" => "bg-primary",
+                                "Comissao" => "bg-success",
+                                _ => "bg-secondary"
+                            };
+                            <tr>
+                                <td class="fw-semibold">@u.Nome</td>
+                                <td><code>@u.Login</code></td>
+                                <td><span class="badge @badgeCor">@u.Perfil</span></td>
+                                <td class="text-end">
+                                    @if (u.Login != "fertavares")
+                                    {
+                                        <form asp-controller="Conta" asp-action="ExcluirUsuario" method="post" class="d-inline"
+                                              onsubmit="return confirm('Remover o acesso de @u.Nome?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@u.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir acesso">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-muted border">Criador</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

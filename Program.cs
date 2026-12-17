@@ -1,11 +1,12 @@
 using ApcefFutebolLivre.Services;
 using Microsoft.Azure.Cosmos;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace ApcefFutebolLivre
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -24,7 +25,41 @@ namespace ApcefFutebolLivre
                 return new CosmosDbService(cosmosClient, databaseName);
             });
 
+            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+                .AddCookie(options =>
+                {
+                    options.LoginPath = "/Conta/Login";
+                    options.LogoutPath = "/Conta/Logout";
+                    options.AccessDeniedPath = "/Conta/AcessoNegado";
+                    options.ExpireTimeSpan = TimeSpan.FromDays(7); // Mantém logado por 7 dias no celular/PC
+                    options.SlidingExpiration = true;
+                });
+
+            builder.Services.AddAuthorization();
+
             var app = builder.Build();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var cosmosService = scope.ServiceProvider.GetRequiredService<CosmosDbService>();
+                var adminLogin = "fertavares"; // Seu login de acesso
+                var adminExistente = await cosmosService.ObterUsuarioPorLoginAsync(adminLogin);
+
+                if (adminExistente == null)
+                {
+                    var admin = new Models.Usuario
+                    {
+                        Nome = "Fer Tavares",
+                        Login = adminLogin,
+                        Perfil = "Admin",
+                        Ativo = true
+                    };
+                    var hasher = new Microsoft.AspNetCore.Identity.PasswordHasher<Models.Usuario>();
+                    admin.SenhaHash = hasher.HashPassword(admin, "Apcef@2026"); // Troque em "Meu Perfil" após o 1º login!
+
+                    await cosmosService.SalvarUsuarioAsync(admin);
+                }
+            }
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
@@ -35,7 +70,7 @@ namespace ApcefFutebolLivre
 
             app.UseHttpsRedirection();
             app.UseRouting();
-
+            app.UseAuthentication(); // <--- Obrigatório vir ANTES de UseAuthorization
             app.UseAuthorization();
 
             app.MapStaticAssets();
@@ -44,7 +79,7 @@ namespace ApcefFutebolLivre
                 pattern: "{controller=Home}/{action=Index}/{id?}")
                 .WithStaticAssets();
 
-            app.Run();
+            await app.RunAsync();
         }
     }
 }

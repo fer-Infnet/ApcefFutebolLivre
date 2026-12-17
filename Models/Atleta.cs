@@ -11,12 +11,18 @@ namespace ApcefFutebolLivre.Models
         public string Nome { get; set; } = string.Empty;
 
         [JsonProperty("posicao")]
-        public string Posicao { get; set; } = "Meia";
+        public string Posicao { get; set; } = string.Empty;
 
         [JsonProperty("numeroCamisa")]
-        public int NumeroCamisa { get; set; } = 10;
+        public int NumeroCamisa { get; set; }
 
         [JsonProperty("ativo")]
         public bool Ativo { get; set; } = true;
+
+        [JsonProperty("idade")]
+        public int? Idade { get; set; }
+
+        [JsonProperty("fotoUrl")]
+        public string? FotoUrl { get; set; }
     }
 }

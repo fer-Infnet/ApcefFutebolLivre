@@ -1,0 +1,112 @@
+﻿@model ApcefFutebolLivre.Models.MeuPerfilViewModel
+
+@{
+    ViewData["Title"] = "Meu Perfil";
+    var fotoPadrao = "https://ui-avatars.com/api/?name=" + Uri.EscapeDataString(Model.Nome ?? "Atleta") + "&background=0d6efd&color=fff&size=150";
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-primary text-white py-3 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-person-vcard me-2 text-warning"></i>Meu Perfil de Atleta</h5>
+                <span class="badge bg-warning text-dark fw-bold">@Model.Perfil</span>
+            </div>
+
+            <div class="card-body p-4">
+                @if (TempData["Sucesso"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill me-1"></i> @TempData["Sucesso"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <form asp-controller="Conta" asp-action="MeuPerfil" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="UsuarioId" />
+                    <input type="hidden" asp-for="AtletaId" />
+                    <input type="hidden" asp-for="Login" />
+                    <input type="hidden" asp-for="Perfil" />
+
+                    <div class="row align-items-center mb-4 pb-3 border-bottom">
+                        <div class="col-auto">
+                            <img id="previewFoto"
+                                 src="@(string.IsNullOrWhiteSpace(Model.FotoUrl) ? fotoPadrao : Model.FotoUrl)"
+                                 onerror="this.src='@fotoPadrao'"
+                                 alt="Foto do Atleta"
+                                 class="rounded-circle border border-3 border-primary object-fit-cover"
+                                 style="width: 96px; height: 96px;" />
+                        </div>
+                        <div class="col">
+                            <h5 class="fw-bold mb-1">@Model.Nome</h5>
+                            <p class="text-muted mb-0 small"><i class="bi bi-person-check me-1"></i>Login: <strong>@Model.Login</strong></p>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="Nome" class="form-label fw-semibold"></label>
+                            <input asp-for="Nome" class="form-control" />
+                            <span asp-validation-for="Nome" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Idade" class="form-label fw-semibold"></label>
+                            <input asp-for="Idade" type="number" class="form-control" placeholder="Ex: 32" />
+                            <span asp-validation-for="Idade" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Posicao" class="form-label fw-semibold"></label>
+                            <select asp-for="Posicao" class="form-select">
+                                <option value="">Selecione a posição...</option>
+                                <option value="Goleiro">Goleiro</option>
+                                <option value="Zagueiro">Zagueiro</option>
+                                <option value="Lateral">Lateral</option>
+                                <option value="Volante">Volante</option>
+                                <option value="Meia">Meia</option>
+                                <option value="Atacante">Atacante</option>
+                            </select>
+                            <span asp-validation-for="Posicao" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="FotoUrl" class="form-label fw-semibold"></label>
+                            <input asp-for="FotoUrl" id="inputFotoUrl" class="form-control" placeholder="https://..." />
+                            <span asp-validation-for="FotoUrl" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12 mt-4 pt-3 border-top">
+                            <h6 class="fw-bold text-secondary mb-3"><i class="bi bi-shield-lock me-1"></i>Segurança da Conta</h6>
+                            <label asp-for="NovaSenha" class="form-label fw-semibold"></label>
+                            <input asp-for="NovaSenha" class="form-control" placeholder="Mínimo 6 caracteres (opcional)" />
+                            <span asp-validation-for="NovaSenha" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                            Voltar
+                        </a>
+                        <button type="submit" class="btn btn-primary fw-bold px-4">
+                            <i class="bi bi-save me-1"></i> Salvar Alterações
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('inputFotoUrl').addEventListener('input', function () {
+            const url = this.value.trim();
+            if (url) {
+                document.getElementById('previewFoto').src = url;
+            }
+        });
+    </script>
+}
